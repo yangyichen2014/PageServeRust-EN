@@ -81,7 +81,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let y = wy + ((wh - h) / 3.0).max(0.0);
 
     let window = WindowBuilder::new()
-        .with_title("PageServeRustInternationalEdition")
+        .with_title("PageServeRust-EN")
         .with_inner_size(LogicalSize::new(w, h))
         .with_min_inner_size(LogicalSize::new(640.0, 520.0))
         .with_position(LogicalPosition::new(x, y))
