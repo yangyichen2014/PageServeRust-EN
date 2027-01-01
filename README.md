@@ -1,4 +1,4 @@
-# PageServeRustInternationalEdition · Local HTML Preview Server
+# PageServeRust-EN · Local HTML Preview Server
 
 A lightweight Windows tool for previewing local HTML files: host any HTML file at `http://127.0.0.1:port` with one click, optionally expose it on your LAN (`192.168.x.x`), and map it to the public internet through FRP tunneling.
 
