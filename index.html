@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PageServeRustInternationalEdition Sample Page</title>
+<meta name="description" content="Sample page for PageServeRustInternationalEdition local HTML preview server">
+<style>
+  :root {
+    --bg: #15161a;
+    --panel: #1d1f26;
+    --panel-2: #232630;
+    --border: #2e323e;
+    --text: #ece8dd;
+    --muted: #9aa0b0;
+    --accent: #ffd21f;
+    --ok: #35c48a;
+    --blue: #6ea8ff;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(255, 210, 31, .10), transparent 60%),
+      radial-gradient(700px 420px at -10% 110%, rgba(110, 168, 255, .10), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    font: 15px/1.7 "Segoe UI", system-ui, sans-serif;
+    display: flex;
+    justify-content: center;
+    padding: 40px 18px 56px;
+  }
+  .wrap { width: 100%; max-width: 860px; }
+  header { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+  .logo {
+    width: 46px; height: 46px; border-radius: 12px; flex: none;
+    background: #1b1f2a; border: 1px solid var(--border);
+    display: grid; place-items: center;
+  }
+  .logo svg { width: 28px; height: 28px; display: block; }
+  h1 { font-size: 26px; margin: 0; letter-spacing: .5px; }
+  .sub { color: var(--muted); margin: 0 0 26px 60px; font-size: 13px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; color: var(--ok);
+    background: rgba(53, 196, 138, .10);
+    border: 1px solid rgba(53, 196, 138, .35);
+    border-radius: 999px; padding: 2px 10px;
+  }
+  .badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 14px;
+  }
+  .card h2 { font-size: 15px; margin: 0 0 10px; color: var(--accent); letter-spacing: .5px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .tile {
+    background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 14px;
+  }
+  .tile .k { color: var(--muted); font-size: 12px; }
+  .tile .v { font-size: 14px; font-weight: 600; word-break: break-all; margin-top: 2px; font-family: Consolas, "SFMono-Regular", Menlo, monospace; }
+  ul { margin: 0; padding-left: 20px; }
+  li { margin: 4px 0; }
+  code {
+    font-family: Consolas, "SFMono-Regular", Menlo, monospace;
+    font-size: .92em;
+    background: #101116;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 1px 6px;
+    color: #ffd77a;
+  }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  button {
+    font: inherit; font-weight: 600; cursor: pointer;
+    border: 1px solid var(--border); border-radius: 9px;
+    background: var(--panel-2); color: var(--text);
+    padding: 8px 16px; transition: border-color .15s, transform .05s;
+  }
+  button:hover { border-color: var(--accent); }
+  button:active { transform: translateY(1px); }
+  button.primary { background: var(--accent); color: #1a1608; border-color: var(--accent); }
+  .num { font-size: 30px; font-weight: 700; min-width: 64px; text-align: center; color: var(--accent); font-variant-numeric: tabular-nums; }
+  footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 26px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><g>
+        <rect x="1" y="1" width="6" height="6" rx="1.2" fill="#d5283a"/>
+        <rect x="9" y="1" width="6" height="6" rx="1.2" fill="#f2eee2"/>
+        <rect x="17" y="1" width="6" height="6" rx="1.2" fill="#ffd21f"/>
+        <rect x="1" y="9" width="6" height="6" rx="1.2" fill="#00a86b"/>
+        <rect x="9" y="9" width="6" height="6" rx="1.2" fill="#ffd21f"/>
+        <rect x="17" y="9" width="6" height="6" rx="1.2" fill="#2f6fed"/>
+        <rect x="1" y="17" width="6" height="6" rx="1.2" fill="#2f6fed"/>
+        <rect x="9" y="17" width="6" height="6" rx="1.2" fill="#ff8a1f"/>
+        <rect x="17" y="17" width="6" height="6" rx="1.2" fill="#00a86b"/>
+      </g></svg>
+    </div>
+    <h1>PageServeRustInternationalEdition Sample Page</h1>
+  </header>
+  <p class="sub">If you can see this page, your local server is up and running <span class="badge">Running</span></p>
+
+  <section class="card">
+    <h2>Current session info</h2>
+    <div class="grid">
+      <div class="tile"><div class="k">Page URL</div><div class="v" id="v-url">-</div></div>
+      <div class="tile"><div class="k">Host</div><div class="v" id="v-host">-</div></div>
+      <div class="tile"><div class="k">Current time</div><div class="v" id="v-time">-</div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Try it: interactions work right away</h2>
+    <div class="row">
+      <button id="btn-dec">− 1</button>
+      <div class="num" id="counter">0</div>
+      <button id="btn-inc">+ 1</button>
+      <button class="primary" id="btn-reset">Reset</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>What you can do with PageServeRustInternationalEdition</h2>
+    <ul>
+      <li><strong>Local preview</strong>: pick any HTML file and port and host it at <code>http://127.0.0.1:port</code>. Edit the file and refresh to see changes (caching is disabled).</li>
+      <li><strong>LAN sharing</strong>: enable "Allow LAN access" and open <code>http://192.168.x.x:port</code> from phones, tablets or colleagues on the same Wi-Fi.</li>
+      <li><strong>FRP tunneling</strong>: enable FRP in the app and enter your token (or paste the <code>./frpc -t TOKEN</code> launch command) to expose the page publicly.</li>
+      <li><strong>Single file, zero dependencies</strong>: a Rust + WebView2 exe about 0.66 MB with no Python or runtime to install.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Links</h2>
+    <ul>
+      <li>FRP project: <a href="https://github.com/fatedier/frp" target="_blank" rel="noopener">https://github.com/fatedier/frp</a></li>
+      <li>Replace this file with your own HTML page and refresh to see updates.</li>
+    </ul>
+  </section>
+
+  <footer>This is a sample page for PageServeRustInternationalEdition. Feel free to edit or delete it.</footer>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+
+  $('v-url').textContent = location.href;
+  $('v-host').textContent = location.host;
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function tick() {
+    var d = new Date();
+    $('v-time').textContent = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
+      ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  var count = 0;
+  function render() { $('counter').textContent = count; }
+  $('btn-inc').addEventListener('click', function () { count++; render(); });
+  $('btn-dec').addEventListener('click', function () { count--; render(); });
+  $('btn-reset').addEventListener('click', function () { count = 0; render(); });
+})();
+</script>
+</body>
+</html>

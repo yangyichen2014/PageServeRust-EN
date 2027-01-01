@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PageServeRustInternationalEdition</title>
+<style>
+  :root {
+    --bg: #101218;
+    --card: #181b24;
+    --card-hover: #232836;
+    --field: #0f1117;
+    --line: #282d3a;
+    --line-soft: #212531;
+    --ink: #f2eee2;
+    --ink2: #cfcbc0;
+    --muted: #9b978c;
+    --faint: #6f6c64;
+    --accent: #00a86b;
+    --accent-hover: #00bf7c;
+    --accent-press: #008e5b;
+    --accent-ink: #04241a;
+    --danger: #d5283a;
+    --danger-hover: #e23c4d;
+    --danger-press: #b51e2f;
+    --focus: #7aa7ff;
+    --disabled-bg: #1a1d27;
+    --disabled-fg: #565b69;
+    --track-off: #2c3140;
+    --log-bg: #0b0d12;
+    --log-text: #cfcbc0;
+    --log-ok: #7fe6bb;
+    --log-warn: #ffd766;
+    --log-err: #ff9da6;
+    --run-card: #12241e;
+    --run-border: #1f5442;
+    --run-dot: #00d68f;
+    --run-title: #8fe8c4;
+    --idle-dot: #5a5f6e;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 14px/1.5 "Segoe UI", system-ui, Tahoma, sans-serif;
+    height: 100vh;
+    overflow: hidden;
+    user-select: none;
+    cursor: default;
+  }
+  input, textarea { user-select: text; }
+  .app {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 14px 24px 14px;
+    gap: 10px;
+    overflow: hidden;
+  }
+  /* ---------- header ---------- */
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 2px; }
+  .logo {
+    width: 46px; height: 46px; border-radius: 13px; flex: none;
+    background: #1b1f2a; border: 1px solid var(--line);
+    display: grid; place-items: center;
+  }
+  .logo svg { width: 30px; height: 30px; display: block; }
+  h1 { font-size: 20px; font-weight: 700; margin: 0; line-height: 1.3; letter-spacing: .3px; }
+  .sub { color: var(--muted); font-size: 12.5px; margin: 1px 0 0; }
+  /* ---------- cards ---------- */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+  .row { display: flex; align-items: center; gap: 8px; }
+  .spacer { flex: 1; }
+  .divider { height: 1px; background: var(--line-soft); margin: 0 18px; }
+  label.lbl { color: var(--ink2); font-weight: 700; font-size: 13.5px; white-space: nowrap; }
+  .hint { color: var(--faint); font-size: 12px; white-space: nowrap; }
+  .small-muted { color: var(--muted); font-size: 12px; }
+  /* ---------- inputs ---------- */
+  input[type=text] {
+    background: var(--field);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font: 14px "Segoe UI", system-ui, sans-serif;
+    outline: none;
+    min-width: 0;
+    transition: border-color .12s, box-shadow .12s;
+  }
+  input[type=text]:focus { border-color: var(--focus); box-shadow: 0 0 0 2px rgba(122,167,255,.22); }
+  input[type=text]:disabled { color: var(--faint); background: var(--field); opacity: .75; }
+  input::placeholder { color: var(--faint); }
+  #port {
+    width: 74px; text-align: center;
+    font: 700 15px "Cascadia Mono", Consolas, "Courier New", monospace;
+  }
+  #token { flex: 1; font-size: 13.5px; }
+  /* ---------- buttons ---------- */
+  button {
+    font: 600 13.5px "Segoe UI", system-ui, sans-serif;
+    border-radius: 9px;
+    padding: 0 18px;
+    height: 40px;
+    border: 1px solid #30364a;
+    background: #232836;
+    color: var(--ink);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background .12s, border-color .12s;
+    outline: none;
+  }
+  button:hover { background: #2c3245; }
+  button:active { background: #1b1f2b; }
+  button:disabled { background: var(--disabled-bg); color: var(--disabled-fg); border-color: var(--line); cursor: default; }
+  button:focus-visible { border-color: var(--focus); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+  button.primary:hover { background: var(--accent-hover); }
+  button.primary:active { background: var(--accent-press); }
+  button.danger { background: var(--danger); border-color: var(--danger); color: #fff; font-weight: 700; }
+  button.danger:hover { background: var(--danger-hover); }
+  button.danger:active { background: var(--danger-press); }
+  button.ghost { background: transparent; border-color: transparent; color: var(--muted); height: 28px; padding: 0 12px; font-size: 12px; border-radius: 8px; font-weight: 400; }
+  button.ghost:hover { background: var(--card-hover); color: var(--ink2); }
+  button.icon { width: 38px; height: 36px; padding: 0; font-size: 17px; font-weight: 700; border-radius: 9px; }
+  button.sm { height: 36px; border-radius: 9px; }
+  #btnToggle { min-width: 132px; height: 42px; font-size: 14.5px; }
+  #btnOpen { height: 42px; }
+  #btnCopy { height: 42px; }
+  /* ---------- toggle switch ---------- */
+  .toggle {
+    width: 40px; height: 22px; border-radius: 11px; flex: none;
+    background: var(--track-off); position: relative; cursor: pointer;
+    transition: background .15s;
+  }
+  .toggle::after {
+    content: ""; position: absolute; top: 3px; left: 3px;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--muted); transition: left .15s, background .15s;
+  }
+  .toggle.on { background: var(--accent); }
+  .toggle.on::after { left: 21px; background: #f2eee2; }
+  .toggle.disabled { cursor: default; }
+  .toggle.on.disabled { background: #1b6e52; }
+  .toggle.on.disabled::after { background: #c9c5ba; }
+  .toggle.disabled:not(.on)::after { background: var(--disabled-fg); }
+  .toggle.disabled:not(.on) { background: #222633; }
+  .toggle-wrap { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+  .toggle-wrap.disabled { cursor: default; }
+  .toggle-wrap .tl { color: var(--ink2); font-size: 14px; }
+  .toggle-wrap.disabled .tl { color: var(--faint); }
+  /* ---------- source card ---------- */
+  .src-top { display: flex; align-items: center; gap: 8px; padding: 12px 16px 10px 18px; }
+  .src-top #file { flex: 1; font-family: "Cascadia Mono", Consolas, "Courier New", monospace; font-size: 13px; }
+  .src-top .browse { height: 40px; }
+  .src-mid { display: flex; align-items: center; gap: 8px; padding: 10px 16px 12px 18px; }
+  .src-mid .lbl { margin-right: 8px; }
+  .src-mid .auto { margin-left: auto; }
+  #lanRow { padding: 10px 16px 12px 18px; }
+  #lanHint { margin-left: auto; color: var(--faint); font-size: 12px; white-space: nowrap; }
+  /* ---------- FRP card ---------- */
+  .frp-head { display: flex; align-items: center; gap: 10px; padding: 10px 16px 6px 18px; }
+  .frp-head .switch { margin-left: auto; }
+  .badge-ok { color: var(--faint); font-size: 12px; }
+  .badge-warn { color: var(--log-warn); font-size: 12px; }
+  .frp-form { display: flex; align-items: center; gap: 8px; padding: 2px 16px 6px 18px; min-height: 38px; }
+  .frp-form .tag { color: var(--muted); font-size: 12px; white-space: nowrap; margin-right: 0; }
+  .frp-link { color: var(--focus); font-size: 12px; cursor: pointer; white-space: nowrap; margin-left: auto; text-decoration: none; }
+  .frp-link:hover { color: #a9c4ff; }
+  .frp-foot { display: flex; align-items: center; padding: 0 16px 8px 18px; min-height: 22px; }
+  .frp-foot .note { color: var(--faint); font-size: 12px; }
+  #frpStatus { margin-left: auto; font-size: 12px; color: var(--muted); white-space: nowrap; }
+  /* ---------- actions ---------- */
+  .actions { display: flex; align-items: center; gap: 10px; padding: 2px 0; }
+  /* ---------- status card ---------- */
+  .status {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 16px;
+    transition: background .15s, border-color .15s;
+  }
+  .status.running { background: var(--run-card); border-color: var(--run-border); }
+  .status-row1 { display: flex; align-items: center; gap: 10px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--idle-dot); flex: none; }
+  .status.running .dot { background: var(--run-dot); }
+  #statusTitle { font-weight: 700; font-size: 14.5px; color: var(--ink2); white-space: nowrap; }
+  .status.running #statusTitle { color: var(--run-title); }
+  #statusText { color: var(--muted); font-size: 14px; word-break: break-all; }
+  .status.running #statusText { color: var(--ink); font-family: "Cascadia Mono", Consolas, "Courier New", monospace; font-size: 13px; }
+  .status-row2 { display: none; align-items: center; gap: 12px; margin-top: 4px; padding-left: 20px; }
+  .status-row2.show { display: flex; }
+  .status-row2 .k { color: var(--muted); font-size: 12px; }
+  .status-row2 .v { color: var(--ink2); font: 13px "Cascadia Mono", Consolas, "Courier New", monospace; word-break: break-all; }
+  /* ---------- log card ---------- */
+  .log-card { display: flex; flex-direction: column; flex: 1 1 0; min-height: 120px; overflow: hidden; }
+  .log-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 10px 4px 16px; }
+  .log-head .lbl { font-weight: 700; color: var(--ink2); font-size: 13.5px; }
+  .log-wrap { flex: 1; min-height: 0; margin: 0 16px 12px; background: var(--log-bg); border: 1px solid #1c2029; border-radius: 6px; overflow: hidden; display: flex; }
+  #log {
+    flex: 1; min-height: 0; overflow-y: auto; padding: 8px 12px;
+    font: 12.5px/1.55 "Cascadia Mono", Consolas, "Courier New", monospace;
+    color: var(--log-text);
+    white-space: pre-wrap; word-break: break-word;
+    user-select: text; cursor: auto;
+  }
+  #log .t { color: var(--faint); }
+  #log .ok { color: var(--log-ok); }
+  #log .info { color: var(--log-text); }
+  #log .muted { color: var(--muted); }
+  #log .warn { color: var(--log-warn); }
+  #log .err { color: var(--log-err); }
+  #log .ph { color: var(--faint); }
+  #log::-webkit-scrollbar { width: 10px; }
+  #log::-webkit-scrollbar-track { background: var(--log-bg); }
+  #log::-webkit-scrollbar-thumb { background: #262c3b; border-radius: 5px; border: 2px solid var(--log-bg); }
+  #log::-webkit-scrollbar-thumb:hover { background: #39415a; }
+  /* ---------- modal ---------- */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(5, 6, 10, .62);
+    display: none; align-items: center; justify-content: center; z-index: 50;
+  }
+  .overlay.show { display: flex; }
+  .dialog {
+    width: min(430px, calc(100vw - 48px));
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 18px 48px rgba(0,0,0,.55);
+    padding: 18px 20px 16px;
+  }
+  .dialog h2 { margin: 0 0 8px; font-size: 15.5px; color: var(--ink); }
+  .dialog p { margin: 0 0 16px; color: var(--ink2); font-size: 13.5px; white-space: pre-wrap; word-break: break-word; user-select: text; }
+  .dialog .btns { display: flex; justify-content: flex-end; }
+  .dialog button { height: 36px; min-width: 84px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24">
+        <rect x="1" y="1" width="6" height="6" rx="1.2" fill="#d5283a"/>
+        <rect x="9" y="1" width="6" height="6" rx="1.2" fill="#f8f5ec"/>
+        <rect x="17" y="1" width="6" height="6" rx="1.2" fill="#ffd21f"/>
+        <rect x="1" y="9" width="6" height="6" rx="1.2" fill="#00a86b"/>
+        <rect x="9" y="9" width="6" height="6" rx="1.2" fill="#ffd21f"/>
+        <rect x="17" y="9" width="6" height="6" rx="1.2" fill="#1f5fd6"/>
+        <rect x="1" y="17" width="6" height="6" rx="1.2" fill="#f8f5ec"/>
+        <rect x="9" y="17" width="6" height="6" rx="1.2" fill="#ff7a1a"/>
+        <rect x="17" y="17" width="6" height="6" rx="1.2" fill="#00a86b"/>
+      </svg>
+    </div>
+    <div>
+      <h1>PageServeRustInternationalEdition</h1>
+      <div class="sub">Local HTML preview server · Optional LAN access and FRP tunneling</div>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="src-top">
+      <label class="lbl" for="file">HTML File</label>
+      <input type="text" id="file" spellcheck="false" autocomplete="off">
+      <button id="browse" class="browse">Browse…</button>
+    </div>
+    <div class="divider"></div>
+    <div class="src-mid">
+      <label class="lbl" for="port">Port</label>
+      <button id="portMinus" class="icon" aria-label="Decrease port">−</button>
+      <input type="text" id="port" inputmode="numeric" maxlength="5" autocomplete="off">
+      <button id="portPlus" class="icon" aria-label="Increase port">+</button>
+      <span class="hint">1–65535</span>
+      <div class="toggle-wrap auto" id="autoWrap">
+        <div class="toggle on" id="autoT" role="switch" aria-checked="true"></div>
+        <span class="tl">Open browser automatically after start</span>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="row" id="lanRow">
+      <div class="toggle-wrap" id="lanWrap">
+        <div class="toggle" id="lanT" role="switch" aria-checked="false"></div>
+        <span class="tl">Allow LAN access (192.168.x.x)</span>
+      </div>
+      <span id="lanHint">No LAN IP detected</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="frp-head">
+      <span class="lbl">FRP Tunneling</span>
+      <span id="frpBadge" class="badge-warn">FRP files not detected</span>
+      <div class="toggle-wrap switch disabled" id="frpWrap">
+        <div class="toggle disabled" id="frpT" role="switch" aria-checked="false"></div>
+        <span class="tl">Enable FRP tunnel</span>
+      </div>
+    </div>
+    <div class="frp-form" id="frpForm"></div>
+    <div class="frp-foot">
+      <span class="note" id="frpNote"></span>
+      <span id="frpStatus">FRP files not detected</span>
+    </div>
+  </section>
+
+  <div class="actions">
+    <button id="btnToggle" class="primary">Start Server</button>
+    <button id="btnOpen" disabled>Open in Browser</button>
+    <button id="btnCopy" disabled>Copy URL</button>
+  </div>
+
+  <section class="status" id="statusCard">
+    <div class="status-row1">
+      <div class="dot"></div>
+      <span id="statusTitle">Idle</span>
+      <span id="statusText">Choose an HTML file and port, then click "Start Server"</span>
+    </div>
+    <div class="status-row2" id="lanStatusRow">
+      <span class="k">LAN</span>
+      <span class="v" id="statusLan"></span>
+    </div>
+  </section>
+
+  <section class="card log-card">
+    <div class="log-head">
+      <span class="lbl">Access Log</span>
+      <button id="btnClear" class="ghost">Clear</button>
+    </div>
+    <div class="log-wrap">
+      <div id="log"></div>
+    </div>
+  </section>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="dialog" role="dialog" aria-modal="true">
+    <h2 id="dlgTitle"></h2>
+    <p id="dlgMsg"></p>
+    <div class="btns"><button class="primary" id="dlgOk">OK</button></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var S = {
+    hasFrp: false,
+    running: false,
+    url: '',
+    lanUrl: '',
+    lanOn: false,
+    frpUrl: 'https://github.com/fatedier/frp',
+    frpOn: false,
+    autoOn: true,
+    lanOnToggle: false,
+    logCount: 0,
+    copyTimer: null
+  };
+
+  function ipc(obj) {
+    try { window.ipc.postMessage(JSON.stringify(obj)); } catch (e) {}
+  }
+
+  // ---------- modal ----------
+  function showDialog(title, msg) {
+    $('dlgTitle').textContent = title;
+    $('dlgMsg').textContent = msg;
+    $('overlay').classList.add('show');
+    $('dlgOk').focus();
+  }
+  function hideDialog() { $('overlay').classList.remove('show'); }
+  $('dlgOk').addEventListener('click', hideDialog);
+  $('overlay').addEventListener('mousedown', function (e) { if (e.target === $('overlay')) hideDialog(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { hideDialog(); return; }
+    if (e.key === 'Enter' && !$('overlay').classList.contains('show')) {
+      var id = e.target && e.target.id;
+      if (id === 'file' || id === 'port' || id === 'token') {
+        e.preventDefault();
+        if (!S.running) doToggle();
+      }
+    }
+  });
+
+  // ---------- toggles ----------
+  function setToggle(el, wrap, on, enabled) {
+    el.classList.toggle('on', !!on);
+    el.setAttribute('aria-checked', on ? 'true' : 'false');
+    el.classList.toggle('disabled', !enabled);
+    if (wrap) wrap.classList.toggle('disabled', !enabled);
+  }
+  function renderToggles() {
+    var inputsOk = !S.running;
+    setToggle($('autoT'), $('autoWrap'), S.autoOn, inputsOk);
+    setToggle($('lanT'), $('lanWrap'), S.lanOnToggle, inputsOk);
+    setToggle($('frpT'), $('frpWrap'), S.frpOn && S.hasFrp, S.hasFrp && inputsOk);
+    $('autoWrap').querySelector('.tl').style.cursor = inputsOk ? 'pointer' : 'default';
+    $('lanWrap').querySelector('.tl').style.cursor = inputsOk ? 'pointer' : 'default';
+    $('frpWrap').querySelector('.tl').style.cursor = (S.hasFrp && inputsOk) ? 'pointer' : 'default';
+  }
+  $('autoWrap').addEventListener('click', function () {
+    if (S.running) return;
+    S.autoOn = !S.autoOn; renderToggles();
+  });
+  $('lanWrap').addEventListener('click', function () {
+    if (S.running) return;
+    S.lanOnToggle = !S.lanOnToggle; renderToggles();
+  });
+  $('frpWrap').addEventListener('click', function () {
+    if (S.running || !S.hasFrp) return;
+    S.frpOn = !S.frpOn;
+    renderToggles();
+    updateFrpIdleStatus();
+  });
+  function updateFrpIdleStatus() {
+    if (S.running) return;
+    var el = $('frpStatus');
+    if (!S.hasFrp) { el.textContent = 'FRP files not detected'; el.style.color = 'var(--log-warn)'; return; }
+    el.textContent = S.frpOn ? 'Enabled, starts with server' : 'Disabled';
+    el.style.color = 'var(--muted)';
+  }
+
+  // ---------- inputs ----------
+  $('file').addEventListener('input', function () {});
+  $('port').addEventListener('input', function () {
+    var v = $('port').value.replace(/[^0-9]/g, '').slice(0, 5);
+    if (v !== $('port').value) $('port').value = v;
+  });
+  function stepPort(d) {
+    if (S.running) return;
+    var v = parseInt($('port').value, 10);
+    if (isNaN(v)) v = 8000;
+    v = Math.max(1, Math.min(65535, v + d));
+    $('port').value = String(v);
+  }
+  $('portMinus').addEventListener('click', function () { stepPort(-1); });
+  $('portPlus').addEventListener('click', function () { stepPort(1); });
+  $('browse').addEventListener('click', function () {
+    if (S.running) return;
+    ipc({ cmd: 'browse', current: $('file').value.trim() });
+  });
+  $('file').addEventListener('focus', function () { this.select(); });
+
+  // ---------- frp form ----------
+  function renderFrpForm() {
+    var form = $('frpForm');
+    form.innerHTML = '';
+    if (S.hasFrp) {
+      var tag = document.createElement('span');
+      tag.className = 'tag';
+      tag.textContent = 'Token or command';
+      var inp = document.createElement('input');
+      inp.type = 'text'; inp.id = 'token'; inp.spellcheck = false; inp.autocomplete = 'off';
+      inp.placeholder = 'Token, or paste ./frpc -t TOKEN';
+      var hint = document.createElement('span');
+      hint.className = 'hint';
+      hint.textContent = 'or paste  ./frpc -t TOKEN';
+      form.appendChild(tag); form.appendChild(inp); form.appendChild(hint);
+      $('frpBadge').textContent = 'FRP file detected';
+      $('frpBadge').className = 'badge-ok';
+      $('frpNote').textContent = 'Token is provided by your FRP provider; tunnels are configured in their dashboard';
+    } else {
+      var note = document.createElement('span');
+      note.className = 'small-muted';
+      note.textContent = 'Place frpc in the FRP folder next to this program, then restart';
+      var link = document.createElement('a');
+      link.className = 'frp-link';
+      link.href = 'javascript:void(0)';
+      link.textContent = 'Download frp on GitHub ↗';
+      link.addEventListener('click', function (e) {
+        e.preventDefault();
+        ipc({ cmd: 'openUrl', url: S.frpUrl });
+      });
+      form.appendChild(note); form.appendChild(link);
+      $('frpBadge').textContent = 'FRP files not detected';
+      $('frpBadge').className = 'badge-warn';
+      $('frpNote').textContent = '';
+    }
+  }
+
+  // ---------- status / running state ----------
+  function setRunningUI(running) {
+    S.running = running;
+    var card = $('statusCard');
+    card.classList.toggle('running', running);
+    if (running) {
+      $('statusTitle').textContent = 'Running';
+      $('statusText').textContent = S.url;
+      if (S.lanUrl) {
+        $('statusLan').textContent = S.lanUrl;
+        $('lanStatusRow').classList.add('show');
+      } else {
+        $('lanStatusRow').classList.remove('show');
+      }
+    } else {
+      $('statusTitle').textContent = 'Idle';
+      $('statusText').textContent = 'Choose an HTML file and port, then click "Start Server"';
+      $('lanStatusRow').classList.remove('show');
+    }
+    var btn = $('btnToggle');
+    btn.textContent = running ? 'Stop Server' : 'Start Server';
+    btn.className = running ? 'danger' : 'primary';
+    $('btnOpen').disabled = !running;
+    $('btnCopy').disabled = !running;
+    $('btnCopy').textContent = 'Copy URL';
+    if (S.copyTimer) { clearTimeout(S.copyTimer); S.copyTimer = null; }
+    $('file').disabled = running;
+    $('port').disabled = running;
+    $('browse').disabled = running;
+    $('portMinus').disabled = running;
+    $('portPlus').disabled = running;
+    var tok = $('token');
+    if (tok) tok.disabled = running;
+    renderToggles();
+  }
+
+  function doToggle() {
+    if (S.running) {
+      ipc({ cmd: 'stop' });
+      return;
+    }
+    ipc({
+      cmd: 'start',
+      file: $('file').value,
+      port: $('port').value,
+      autoOpen: S.autoOn,
+      lan: S.lanOnToggle,
+      frp: S.hasFrp && S.frpOn,
+      token: ($('token') ? $('token').value : '')
+    });
+  }
+  $('btnToggle').addEventListener('click', doToggle);
+  $('btnOpen').addEventListener('click', function () { if (S.running) ipc({ cmd: 'openBrowser' }); });
+  $('btnCopy').addEventListener('click', function () {
+    if (!S.running) return;
+    var target = (S.lanOn && S.lanUrl) ? S.lanUrl : S.url;
+    ipc({ cmd: 'copy', text: target });
+  });
+
+  // ---------- log ----------
+  function clearLog() {
+    $('log').innerHTML = '';
+    S.logCount = 0;
+    var ph = document.createElement('span');
+    ph.className = 'ph';
+    ph.textContent = 'Waiting for requests…';
+    $('log').appendChild(ph);
+  }
+  function appendLog(time, text, level) {
+    var box = $('log');
+    if (box.querySelector('.ph')) box.innerHTML = '';
+    var line = document.createElement('div');
+    var t = document.createElement('span');
+    t.className = 't';
+    t.textContent = time + '  ';
+    var m = document.createElement('span');
+    m.className = level || 'info';
+    m.textContent = text;
+    line.appendChild(t); line.appendChild(m);
+    box.appendChild(line);
+    S.logCount++;
+    if (S.logCount > 400) {
+      while (S.logCount > 300 && box.firstChild) {
+        box.removeChild(box.firstChild);
+        S.logCount--;
+      }
+    }
+    box.scrollTop = box.scrollHeight;
+  }
+  $('btnClear').addEventListener('click', function () {
+    clearLog();
+    S.logCount = 0; // keep placeholder
+  });
+
+  // ---------- messages from Rust ----------
+  window.__ps = function (msg) {
+    if (!msg || !msg.type) return;
+    switch (msg.type) {
+      case 'init':
+        S.hasFrp = !!msg.hasFrp;
+        S.lanIps = msg.lanIps || [];
+        if (msg.frpUrl) S.frpUrl = msg.frpUrl;
+        $('file').value = msg.defaultFile || '';
+        $('port').value = '8000';
+        $('lanHint').textContent = S.lanIps.length ? ('Local LAN IPs  ' + S.lanIps.join(', ')) : 'No LAN IP detected';
+        renderFrpForm();
+        updateFrpIdleStatus();
+        renderToggles();
+        clearLog();
+        break;
+      case 'filePicked':
+        if (msg.path) $('file').value = msg.path.replace(/\\/g, '/');
+        break;
+      case 'error':
+        showDialog(msg.title || 'Error', msg.message || '');
+        break;
+      case 'started':
+        S.url = msg.url || '';
+        S.lanUrl = msg.lanUrl || '';
+        S.lanOn = !!msg.lanOn;
+        setRunningUI(true);
+        break;
+      case 'stopped':
+        S.url = ''; S.lanUrl = ''; S.lanOn = false;
+        setRunningUI(false);
+        break;
+      case 'log':
+        appendLog(msg.time || '', msg.text || '', msg.level || 'info');
+        break;
+      case 'frpStatus':
+        (function () {
+          var el = $('frpStatus');
+          el.textContent = msg.text || '';
+          el.style.color = msg.kind === 'connected' ? 'var(--log-ok)'
+            : (msg.kind === 'pending' ? 'var(--log-warn)'
+            : (msg.kind === 'failed' ? 'var(--log-err)'
+            : (S.hasFrp ? 'var(--muted)' : 'var(--log-warn)')));
+        })();
+        break;
+      case 'copied':
+        (function () {
+          var b = $('btnCopy');
+          if (!S.running) return;
+          b.textContent = 'Copied';
+          if (S.copyTimer) clearTimeout(S.copyTimer);
+          S.copyTimer = setTimeout(function () {
+            if (S.running) b.textContent = 'Copy URL';
+          }, 1300);
+        })();
+        break;
+    }
+  };
+
+  renderToggles();
+  ipc({ cmd: 'ready' });
+})();
+</script>
+</body>
+</html>
